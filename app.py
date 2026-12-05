@@ -30,7 +30,15 @@ def load_model():
 
 @st.cache_resource
 def load_detector():
-    return cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    name = "haarcascade_frontalface_default.xml"
+    base = getattr(getattr(cv2, "data", None), "haarcascades", None)
+    cands = ([base + name] if base else []) + [os.path.join(os.path.dirname(cv2.__file__), "data", name)]
+    for path in cands:
+        if os.path.exists(path):
+            det = cv2.CascadeClassifier(path)
+            if not det.empty():
+                return det
+    raise FileNotFoundError("File Haar Cascade tidak ditemukan; pakai opencv-python-headless versi 4.x")
 
 
 def crop_face(rgb):
